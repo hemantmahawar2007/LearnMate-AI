@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
+  Bot,
   Lightbulb,
   Loader2,
   MessageSquareText,
@@ -45,11 +46,26 @@ export default function TutorPage({ student, weaknessReport, presetTutor, aiMode
   );
 
   const messagesEndRef = useRef(null);
+  const inputRef = useRef(null);
+  const lastAutoSentRef = useRef(null);
 
   useEffect(() => {
     if (presetTutor?.subject) setSubject(presetTutor.subject);
     if (presetTutor?.topic) setTopic(presetTutor.topic);
-    if (presetTutor?.prompt) setInput(presetTutor.prompt);
+    if (presetTutor?.autoSend && presetTutor?.prompt && presetTutor?.ts !== lastAutoSentRef.current) {
+      lastAutoSentRef.current = presetTutor.ts;
+      setInput('');
+      sendMessage(
+        presetTutor.prompt,
+        false,
+        false,
+        presetTutor.subject || subject,
+        presetTutor.topic || topic
+      );
+    } else if (presetTutor?.prompt) {
+      setInput(presetTutor.prompt);
+      setTimeout(() => inputRef.current?.focus(), 60);
+    }
   }, [presetTutor]);
 
   useEffect(() => {
@@ -75,16 +91,24 @@ export default function TutorPage({ student, weaknessReport, presetTutor, aiMode
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, sending]);
 
-  const sendMessage = async (textToSend, allowDemoFallback = false, overrideHintFirst = null) => {
+  const sendMessage = async (
+    textToSend,
+    allowDemoFallback = false,
+    overrideHintFirst = null,
+    overrideSubject = null,
+    overrideTopic = null
+  ) => {
     setError('');
     setCanFallbackDemo(false);
 
+    const activeSubject = (overrideSubject ?? subject).trim();
+    const activeTopic = (overrideTopic ?? topic).trim();
     const cleaned = textToSend.trim();
     if (!cleaned) {
       setError('Please enter a question or concept you would like explained.');
       return;
     }
-    if (subject.trim().length < 2 || topic.trim().length < 2) {
+    if (activeSubject.length < 2 || activeTopic.length < 2) {
       setError('Please specify both a subject and a topic before asking.');
       return;
     }
@@ -100,8 +124,8 @@ export default function TutorPage({ student, weaknessReport, presetTutor, aiMode
     try {
       const res = await api.sendTutorMessage({
         student_id: student.id,
-        subject: subject.trim(),
-        topic: topic.trim(),
+        subject: activeSubject,
+        topic: activeTopic,
         level,
         message: cleaned,
         hint_first: effectiveHintFirst,
@@ -144,24 +168,28 @@ export default function TutorPage({ student, weaknessReport, presetTutor, aiMode
   );
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
       <DemoBanner message={demoNotice} />
 
       <div className="grid gap-6 lg:grid-cols-12">
-        {/* Left Context Controls */}
+        {/* Left Context Sidebar */}
         <aside className="space-y-5 lg:col-span-4">
-          <div className="rounded-xl border border-zinc-800/90 bg-[#11141b] p-5">
-            <div className="flex items-center gap-2 text-blue-300">
-              <MessageSquareText className="h-5 w-5" aria-hidden="true" />
-              <h1 className="text-lg font-bold text-white">Adaptive AI Tutor</h1>
+          <div className="lm-card p-5">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-violet-500/35 bg-violet-500/15 text-violet-300">
+                <MessageSquareText className="h-4 w-4" aria-hidden="true" />
+              </div>
+              <div>
+                <h1 className="text-base font-bold text-[#F4F7FF]">Adaptive AI Tutor</h1>
+                <p className="text-[11px] text-[#96A6C8]">
+                  Calibrated to your level &amp; quiz history
+                </p>
+              </div>
             </div>
-            <p className="mt-1 text-xs text-slate-400">
-              Explanations automatically adapt to your selected level and recorded quiz gaps.
-            </p>
 
             <div className="mt-5 space-y-4">
               <div>
-                <label htmlFor="tutor-subject" className="block text-xs font-medium text-slate-300">
+                <label htmlFor="tutor-subject" className="block text-xs font-medium text-[#96A6C8]">
                   Subject
                 </label>
                 <input
@@ -170,9 +198,9 @@ export default function TutorPage({ student, weaknessReport, presetTutor, aiMode
                   maxLength={80}
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900/80 px-3 py-2 text-sm text-white focus:border-blue-500"
+                  className="lm-input mt-1.5 w-full px-3 py-2 text-sm"
                 />
-                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                <div className="mt-2 flex flex-wrap gap-1.5">
                   {Object.keys(SUBJECT_SUGGESTIONS).map((s) => (
                     <button
                       key={s}
@@ -181,10 +209,10 @@ export default function TutorPage({ student, weaknessReport, presetTutor, aiMode
                         setSubject(s);
                         setTopic(SUBJECT_SUGGESTIONS[s][0]);
                       }}
-                      className={`rounded-md px-2 py-0.5 text-[11px] ${
+                      className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium transition ${
                         subject === s
-                          ? 'bg-blue-500/20 text-blue-300 ring-1 ring-blue-500/40'
-                          : 'bg-slate-800 text-slate-400 hover:text-slate-200'
+                          ? 'border-[#397BFF] bg-[#397BFF]/18 text-[#F4F7FF]'
+                          : 'border-[#23304F] bg-[#0E1528] text-[#96A6C8] hover:border-[#344978] hover:text-[#F4F7FF]'
                       }`}
                     >
                       {s}
@@ -194,7 +222,7 @@ export default function TutorPage({ student, weaknessReport, presetTutor, aiMode
               </div>
 
               <div>
-                <label htmlFor="tutor-topic" className="block text-xs font-medium text-slate-300">
+                <label htmlFor="tutor-topic" className="block text-xs font-medium text-[#96A6C8]">
                   Topic
                 </label>
                 <input
@@ -203,19 +231,19 @@ export default function TutorPage({ student, weaknessReport, presetTutor, aiMode
                   maxLength={120}
                   value={topic}
                   onChange={(e) => setTopic(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900/80 px-3 py-2 text-sm text-white focus:border-blue-500"
+                  className="lm-input mt-1.5 w-full px-3 py-2 text-sm"
                 />
                 {suggestedTopics.length > 0 && (
-                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  <div className="mt-2 flex flex-wrap gap-1.5">
                     {suggestedTopics.map((t) => (
                       <button
                         key={t}
                         type="button"
                         onClick={() => setTopic(t)}
-                        className={`rounded-md px-2 py-0.5 text-[11px] ${
+                        className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium transition ${
                           topic === t
-                            ? 'bg-violet-500/20 text-violet-300 ring-1 ring-violet-500/40'
-                            : 'bg-slate-800 text-slate-400 hover:text-slate-200'
+                            ? 'border-[#35C8E8]/60 bg-[#35C8E8]/15 text-[#7AE0F5]'
+                            : 'border-[#23304F] bg-[#0E1528] text-[#96A6C8] hover:border-[#344978] hover:text-[#F4F7FF]'
                         }`}
                       >
                         {t}
@@ -226,7 +254,9 @@ export default function TutorPage({ student, weaknessReport, presetTutor, aiMode
               </div>
 
               <div>
-                <span className="block text-xs font-medium text-slate-300">Explanation Level</span>
+                <span className="block text-xs font-medium text-[#96A6C8]">
+                  Explanation Depth
+                </span>
                 <div className="mt-1.5 grid grid-cols-3 gap-2">
                   {KNOWLEDGE_LEVELS.map((lvl) => (
                     <button
@@ -234,10 +264,10 @@ export default function TutorPage({ student, weaknessReport, presetTutor, aiMode
                       type="button"
                       onClick={() => setLevel(lvl)}
                       aria-pressed={level === lvl}
-                      className={`rounded-lg border py-1.5 text-xs font-medium transition ${
+                      className={`rounded-lg border py-2 text-xs font-semibold transition ${
                         level === lvl
-                          ? 'border-blue-500 bg-blue-500/15 text-blue-200'
-                          : 'border-slate-700 bg-slate-900 text-slate-400 hover:text-slate-200'
+                          ? 'border-[#397BFF] bg-[#397BFF]/18 text-[#F4F7FF]'
+                          : 'border-[#23304F] bg-[#0E1528] text-[#96A6C8] hover:border-[#344978] hover:text-[#F4F7FF]'
                       }`}
                     >
                       {lvl}
@@ -246,21 +276,21 @@ export default function TutorPage({ student, weaknessReport, presetTutor, aiMode
                 </div>
               </div>
 
-              <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-3">
+              <div className="lm-elevated p-3.5">
                 <label className="flex cursor-pointer items-start gap-2.5">
                   <input
                     type="checkbox"
                     checked={hintFirst}
                     onChange={(e) => setHintFirst(e.target.checked)}
-                    className="mt-0.5 accent-violet-500"
+                    className="mt-0.5 accent-[#397BFF]"
                   />
                   <div>
-                    <div className="flex items-center gap-1.5 text-xs font-semibold text-white">
-                      <Lightbulb className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-[#F4F7FF]">
+                      <Lightbulb className="h-3.5 w-3.5 text-amber-300" aria-hidden="true" />
                       <span>Hint-First Guidance</span>
                     </div>
-                    <p className="mt-0.5 text-[11px] text-slate-400">
-                      Offer guiding hints before revealing full solutions to problems.
+                    <p className="mt-0.5 text-[11px] text-[#96A6C8]">
+                      Offer guiding hints before revealing full solutions.
                     </p>
                   </div>
                 </label>
@@ -275,7 +305,7 @@ export default function TutorPage({ student, weaknessReport, presetTutor, aiMode
                     false
                   )
                 }
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-100 px-4 py-2.5 text-sm font-semibold text-zinc-950 transition hover:bg-white disabled:opacity-50"
+                className="lm-btn-primary inline-flex w-full items-center justify-center gap-2 px-4 py-2.5 text-sm disabled:opacity-50"
               >
                 <MessageSquareText className="h-4 w-4" aria-hidden="true" />
                 <span>Explain {topic || 'Topic'} Now</span>
@@ -283,9 +313,9 @@ export default function TutorPage({ student, weaknessReport, presetTutor, aiMode
             </div>
           </div>
 
-          <div className="rounded-xl border border-zinc-800/90 bg-[#11141b] p-5">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Evidence Context Shared with Tutor
+          <div className="lm-card p-5">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-[#7C8EB6]">
+              Weak Topics Shared with Tutor
             </h2>
             {weakTopics.length > 0 ? (
               <div className="mt-3 space-y-2">
@@ -298,37 +328,40 @@ export default function TutorPage({ student, weaknessReport, presetTutor, aiMode
                       setTopic(w.topic);
                       setInput(`Help me understand ${w.topic} — I scored ${w.accuracy_pct}% in my quiz.`);
                     }}
-                    className="flex w-full items-center justify-between rounded-xl border border-rose-500/20 bg-rose-500/5 px-3 py-2 text-left text-xs hover:bg-rose-500/10"
+                    className="flex w-full items-center justify-between rounded-xl border border-rose-500/25 bg-rose-500/10 px-3 py-2.5 text-left text-xs transition hover:bg-rose-500/15"
                   >
                     <span className="font-medium text-rose-200">{w.topic}</span>
-                    <span className="text-rose-300">{w.accuracy_pct}%</span>
+                    <span className="tabular-nums font-semibold text-rose-300">
+                      {w.accuracy_pct}%
+                    </span>
                   </button>
                 ))}
               </div>
             ) : (
-              <p className="mt-2 text-xs text-slate-400">
+              <p className="mt-2 text-xs leading-relaxed text-[#96A6C8]">
                 No weak topics recorded yet. Quiz scores will automatically inform your tutor here.
               </p>
             )}
           </div>
         </aside>
 
-        {/* Chat Area */}
-        <section className="flex h-[680px] flex-col rounded-xl border border-zinc-800/90 bg-[#11141b] lg:col-span-8">
-          <div className="flex items-center justify-between border-b border-slate-800 px-5 py-3.5">
+        {/* Chat Workspace */}
+        <section className="lm-card flex h-[700px] flex-col overflow-hidden lg:col-span-8">
+          <div className="flex items-center justify-between border-b border-[#23304F] bg-[#18223A] px-5 py-3.5">
             <div>
-              <div className="text-sm font-semibold text-white">
+              <div className="text-sm font-semibold text-[#F4F7FF]">
                 {subject} — {topic}
               </div>
-              <div className="text-xs text-slate-400">
-                {level} level • {hintFirst ? 'Hint-first enabled' : 'Direct step-by-step'}
+              <div className="text-xs text-[#96A6C8]">
+                <span className="font-medium text-[#35C8E8]">{level} level</span> •{' '}
+                {hintFirst ? 'Hint-first enabled' : 'Direct step-by-step'}
               </div>
             </div>
             {messages.length > 0 && (
               <button
                 type="button"
                 onClick={handleClear}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 px-3 py-1.5 text-xs text-slate-400 hover:bg-slate-800 hover:text-slate-200"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#2C3E66] bg-[#141C30] px-3 py-1.5 text-xs font-medium text-[#96A6C8] transition hover:border-[#3D5487] hover:text-[#F4F7FF]"
               >
                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Clear Chat</span>
@@ -338,27 +371,29 @@ export default function TutorPage({ student, weaknessReport, presetTutor, aiMode
 
           <div className="flex-1 space-y-4 overflow-y-auto p-5">
             {loadingHistory ? (
-              <div className="flex h-full items-center justify-center text-sm text-slate-400">
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              <div className="flex h-full items-center justify-center text-sm text-[#96A6C8]">
+                <Loader2 className="mr-2 h-4 w-4 animate-spin text-[#397BFF]" />
                 Loading conversation...
               </div>
             ) : visibleMessages.length === 0 ? (
               <div className="flex h-full flex-col items-center justify-center text-center">
-                <MessageSquareText className="h-9 w-9 text-zinc-600" aria-hidden="true" />
-                <h2 className="mt-3 text-base font-semibold text-white">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#2C3E66] bg-[#1B2740] text-[#35C8E8]">
+                  <Bot className="h-6 w-6" aria-hidden="true" />
+                </div>
+                <h2 className="mt-4 text-base font-semibold text-[#F4F7FF]">
                   Ask anything about {topic}
                 </h2>
-                <p className="mt-1 max-w-md text-xs text-zinc-400">
-                  Pick a quick question below or type your own in plain words ({level} level).
+                <p className="mt-1 max-w-md text-xs leading-relaxed text-[#96A6C8]">
+                  Choose a quick question below or type your own in plain words ({level} level).
                 </p>
-                <div className="mt-4 flex flex-wrap justify-center gap-2">
+                <div className="mt-5 flex flex-wrap justify-center gap-2">
                   {QUICK_PROMPTS.map((prompt) => (
                     <button
                       key={prompt}
                       type="button"
                       disabled={sending}
                       onClick={() => sendMessage(prompt, false)}
-                      className="rounded-xl border border-zinc-800 bg-[#0c0f15] px-3.5 py-2 text-xs font-medium text-zinc-200 transition hover:border-zinc-600 hover:bg-zinc-900 hover:text-white disabled:opacity-50"
+                      className="rounded-xl border border-[#2C3E66] bg-[#1B2740] px-3.5 py-2 text-xs font-medium text-[#D8E2FA] transition hover:border-[#397BFF] hover:bg-[#223150] hover:text-white disabled:opacity-50"
                     >
                       {prompt}
                     </button>
@@ -372,18 +407,27 @@ export default function TutorPage({ student, weaknessReport, presetTutor, aiMode
                   className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
                 >
                   <div
-                    className={`max-w-[85%] rounded-2xl px-4 py-3 ${
+                    className={`max-w-[85%] rounded-2xl px-4 py-3.5 ${
                       msg.role === 'user'
-                        ? 'bg-blue-600 text-sm text-white'
-                        : 'border border-zinc-800 bg-[#0c0f15] text-zinc-200'
+                        ? 'bg-[#397BFF] text-sm text-white shadow-[0_8px_20px_-8px_rgba(57,123,255,0.55)]'
+                        : 'border border-[#2A3B63] bg-[#1B2740] text-[#F4F7FF]'
                     }`}
                   >
-                    <div className="mb-1 flex items-center gap-2 text-[11px] opacity-75">
-                      <span>{msg.role === 'user' ? student.name : 'LearnMate Tutor'}</span>
-                      <span>•</span>
-                      <span>{msg.level}</span>
+                    <div className="mb-1.5 flex items-center gap-2 text-[11px] font-medium">
+                      {msg.role === 'assistant' && (
+                        <span className="inline-flex h-4 w-4 items-center justify-center rounded bg-violet-500/20 text-violet-300">
+                          <Bot className="h-3 w-3" aria-hidden="true" />
+                        </span>
+                      )}
+                      <span className={msg.role === 'user' ? 'text-blue-100' : 'text-[#35C8E8]'}>
+                        {msg.role === 'user' ? student.name : 'LearnMate Tutor'}
+                      </span>
+                      <span className="opacity-60">•</span>
+                      <span className={msg.role === 'user' ? 'text-blue-100' : 'text-[#96A6C8]'}>
+                        {msg.level}
+                      </span>
                       {msg.role === 'assistant' && msg.mode === 'demo' && (
-                        <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] text-amber-300">
+                        <span className="rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] text-amber-200">
                           Demo Mode
                         </span>
                       )}
@@ -400,9 +444,9 @@ export default function TutorPage({ student, weaknessReport, presetTutor, aiMode
 
             {sending && (
               <div className="flex justify-start">
-                <div className="inline-flex items-center gap-2 rounded-2xl border border-slate-800 bg-slate-900/90 px-4 py-3 text-xs text-slate-300">
-                  <Loader2 className="h-4 w-4 animate-spin text-blue-400" />
-                  <span>Thinking at {level} level...</span>
+                <div className="lm-elevated inline-flex items-center gap-2.5 px-4 py-3 text-xs text-[#D8E2FA]">
+                  <Loader2 className="h-4 w-4 animate-spin text-[#35C8E8]" />
+                  <span>Preparing {level}-level explanation...</span>
                 </div>
               </div>
             )}
@@ -432,7 +476,10 @@ export default function TutorPage({ student, weaknessReport, presetTutor, aiMode
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="border-t border-slate-800 p-4">
+          <form
+            onSubmit={handleSubmit}
+            className="border-t border-[#23304F] bg-[#10172A] p-4"
+          >
             <div className="mb-2.5 flex flex-wrap gap-1.5" aria-label="Quick tutor prompts">
               {QUICK_PROMPTS.map((prompt) => (
                 <button
@@ -440,30 +487,37 @@ export default function TutorPage({ student, weaknessReport, presetTutor, aiMode
                   type="button"
                   disabled={sending}
                   onClick={() => sendMessage(prompt, false)}
-                  className="rounded-lg border border-slate-800 bg-slate-900/80 px-2.5 py-1 text-[11px] font-medium text-slate-300 transition hover:border-blue-500/40 hover:text-white disabled:opacity-50"
+                  className="rounded-lg border border-[#28385C] bg-[#141C30] px-2.5 py-1 text-[11px] font-medium text-[#96A6C8] transition hover:border-[#397BFF] hover:text-[#F4F7FF] disabled:opacity-50"
                 >
                   {prompt}
                 </button>
               ))}
             </div>
-            <div className="flex gap-2.5">
+            <div className="flex items-end gap-2.5">
               <label htmlFor="tutor-input" className="sr-only">
                 Ask the Adaptive AI Tutor a question
               </label>
-              <input
+              <textarea
+                ref={inputRef}
                 id="tutor-input"
-                type="text"
+                rows={2}
                 maxLength={1500}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    handleSubmit(e);
+                  }
+                }}
                 placeholder={`Ask a question about ${topic} (${level} level)...`}
-                className="flex-1 rounded-xl border border-slate-700 bg-slate-900/90 px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:border-blue-500"
+                className="lm-input flex-1 resize-none px-4 py-2.5 text-sm leading-relaxed"
               />
               <button
                 type="submit"
                 disabled={sending}
                 aria-label="Send message"
-                className="inline-flex items-center gap-2 rounded-xl bg-zinc-100 px-5 py-2.5 text-sm font-semibold text-zinc-950 transition hover:bg-white disabled:opacity-60"
+                className="lm-btn-primary inline-flex h-[46px] items-center gap-2 px-5 text-sm disabled:opacity-60"
               >
                 <Send className="h-4 w-4" aria-hidden="true" />
                 <span className="hidden sm:inline">Ask</span>

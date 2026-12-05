@@ -114,16 +114,17 @@ export default function App() {
     }
   };
 
-  const handleOpenTutorForTopic = (subject, topic, prompt = '') => {
-    setPresetTutor({ subject, topic, prompt, ts: Date.now() });
+  const handleOpenTutorForTopic = (subject, topic, prompt = '', autoSend = false) => {
+    setPresetTutor({ subject, topic, prompt, autoSend, ts: Date.now() });
     setView('tutor');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   if (bootstrapping) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#090b0f] text-zinc-400">
-        <Loader2 className="mr-2.5 h-5 w-5 animate-spin text-zinc-200" />
-        <span className="text-sm font-medium">Loading LearnMate...</span>
+      <div className="flex min-h-screen items-center justify-center bg-[#0B1020] text-[#96A6C8]">
+        <Loader2 className="mr-2.5 h-5 w-5 animate-spin text-[#397BFF]" />
+        <span className="text-sm font-medium">Loading LearnMate AI...</span>
       </div>
     );
   }

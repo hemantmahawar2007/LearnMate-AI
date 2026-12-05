@@ -3,12 +3,27 @@
 @layer base {
   :root {
     color-scheme: dark;
+    --bg-canvas: #0b1020;
+    --bg-card: #141c30;
+    --bg-elevated: #1b2740;
+    --accent-blue: #397bff;
+    --accent-cyan: #35c8e8;
+    --text-primary: #f4f7ff;
+    --text-secondary: #96a6c8;
+    --border-subtle: #23304f;
+    --border-strong: #2f4169;
   }
 
   body {
-    background-color: #090b0f;
+    background-color: var(--bg-canvas);
+    background-image: radial-gradient(
+      ellipse 90% 45% at 50% -12%,
+      rgba(57, 123, 255, 0.14),
+      transparent 70%
+    );
+    color: var(--text-primary);
     min-height: 100vh;
-    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
@@ -17,30 +32,120 @@
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid #3b82f6;
+    outline: 2px solid var(--accent-cyan);
     outline-offset: 2px;
   }
+}
+
+/* Reusable LearnMate Surface & Control Tokens */
+.lm-card {
+  background-color: #141c30;
+  border: 1px solid #23304f;
+  border-radius: 1rem;
+  box-shadow: 0 10px 28px -14px rgba(3, 8, 22, 0.7);
+}
+
+.lm-card-interactive {
+  background-color: #141c30;
+  border: 1px solid #23304f;
+  border-radius: 1rem;
+  transition: transform 180ms ease, border-color 180ms ease, background-color 180ms ease;
+}
+
+.lm-card-interactive:hover {
+  border-color: #344978;
+  background-color: #172139;
+  transform: translateY(-1px);
+}
+
+.lm-elevated {
+  background-color: #1b2740;
+  border: 1px solid #2c3e66;
+  border-radius: 0.875rem;
+}
+
+.lm-hero {
+  background: linear-gradient(135deg, #141c30 0%, #172544 55%, #122145 100%);
+  border: 1px solid #2a3c66;
+  border-radius: 1.125rem;
+  box-shadow:
+    inset 0 1px 0 0 rgba(244, 247, 255, 0.06),
+    0 18px 40px -20px rgba(8, 16, 40, 0.9);
+}
+
+.lm-btn-primary {
+  background-color: #397bff;
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: 0.75rem;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.2),
+    0 8px 20px -6px rgba(57, 123, 255, 0.45);
+  transition: background-color 160ms ease, transform 120ms ease, box-shadow 160ms ease;
+}
+
+.lm-btn-primary:hover:not(:disabled) {
+  background-color: #4d89ff;
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.25),
+    0 10px 24px -6px rgba(57, 123, 255, 0.55);
+}
+
+.lm-btn-primary:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.lm-btn-secondary {
+  background-color: #1b2740;
+  border: 1px solid #2e4068;
+  color: #f4f7ff;
+  font-weight: 500;
+  border-radius: 0.75rem;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.lm-btn-secondary:hover:not(:disabled) {
+  background-color: #223150;
+  border-color: #3d5487;
+}
+
+.lm-input {
+  background-color: #0e1528;
+  border: 1px solid #28385c;
+  color: #f4f7ff;
+  border-radius: 0.75rem;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.lm-input::placeholder {
+  color: #6b7da3;
+}
+
+.lm-input:focus {
+  border-color: #397bff;
+  box-shadow: 0 0 0 3px rgba(57, 123, 255, 0.16);
+  outline: none;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Clean minimal scrollbar */
+/* Custom scrollbar matching Deep Navy */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #090b0f;
+  background: #0b1020;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #232834;
+  background: #243254;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #333a4a;
+  background: #334674;
 }

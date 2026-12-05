@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, CheckCircle2, Loader2 } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Loader2, UserPlus } from 'lucide-react';
 import { KNOWLEDGE_LEVELS, SUBJECT_SUGGESTIONS } from '../constants/subjects';
 
 export default function OnboardingPage({ initialProfile, onSave, onCancel }) {
@@ -64,19 +64,26 @@ export default function OnboardingPage({ initialProfile, onSave, onCancel }) {
       <button
         type="button"
         onClick={onCancel}
-        className="mb-6 inline-flex items-center gap-2 text-sm text-slate-400 transition hover:text-white"
+        className="mb-5 inline-flex items-center gap-2 text-sm font-medium text-[#96A6C8] transition hover:text-[#F4F7FF]"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-        <span>{isEditing ? 'Back to Dashboard' : 'Back to Welcome'}</span>
+        <span>{isEditing ? 'Back to Home' : 'Back to Welcome'}</span>
       </button>
 
-      <div className="rounded-xl border border-zinc-800/90 bg-[#11141b] p-6 sm:p-8">
-        <h1 className="text-2xl font-bold tracking-tight text-white">
-          {isEditing ? 'Update Profile' : 'Get Started'}
-        </h1>
-        <p className="mt-1.5 text-sm text-zinc-400">
-          Set your goal and daily study time so quizzes and explanations fit your level.
-        </p>
+      <div className="lm-card p-6 sm:p-8">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#397BFF]/40 bg-[#397BFF]/15 text-[#35C8E8]">
+            <UserPlus className="h-5 w-5" aria-hidden="true" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-[#F4F7FF]">
+              {isEditing ? 'Update Learning Profile' : 'Student Setup'}
+            </h1>
+            <p className="mt-0.5 text-sm text-[#96A6C8]">
+              Set your goal and daily study time so quizzes and explanations fit your level.
+            </p>
+          </div>
+        </div>
 
         {error && (
           <div
@@ -89,8 +96,8 @@ export default function OnboardingPage({ initialProfile, onSave, onCancel }) {
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-5">
           <div>
-            <label htmlFor="student-name" className="block text-sm font-medium text-slate-200">
-              Student Name
+            <label htmlFor="student-name" className="block text-sm font-medium text-[#F4F7FF]">
+              Your Name
             </label>
             <input
               id="student-name"
@@ -100,13 +107,13 @@ export default function OnboardingPage({ initialProfile, onSave, onCancel }) {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g., Aarav Sharma"
-              className="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-900/80 px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:border-blue-500"
+              className="lm-input mt-1.5 w-full px-4 py-2.5 text-sm"
             />
           </div>
 
           <div>
-            <label htmlFor="learning-goal" className="block text-sm font-medium text-slate-200">
-              Learning Goal
+            <label htmlFor="learning-goal" className="block text-sm font-medium text-[#F4F7FF]">
+              What do you want to achieve?
             </label>
             <textarea
               id="learning-goal"
@@ -115,13 +122,13 @@ export default function OnboardingPage({ initialProfile, onSave, onCancel }) {
               maxLength={300}
               value={learningGoal}
               onChange={(e) => setLearningGoal(e.target.value)}
-              placeholder="e.g., Master Python data structures and algorithms for technical interviews"
-              className="mt-1.5 w-full rounded-xl border border-slate-700 bg-slate-900/80 px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:border-blue-500"
+              placeholder="e.g., Master Python fundamentals and data structures"
+              className="lm-input mt-1.5 w-full px-4 py-2.5 text-sm"
             />
           </div>
 
           <fieldset>
-            <legend className="block text-sm font-medium text-slate-200">
+            <legend className="block text-sm font-medium text-[#F4F7FF]">
               Current Knowledge Level
             </legend>
             <div className="mt-2 grid grid-cols-3 gap-3">
@@ -135,8 +142,8 @@ export default function OnboardingPage({ initialProfile, onSave, onCancel }) {
                     aria-pressed={selected}
                     className={`rounded-xl border px-3 py-2.5 text-sm font-medium transition ${
                       selected
-                        ? 'border-blue-500 bg-blue-500/15 text-blue-200'
-                        : 'border-slate-700 bg-slate-900/60 text-slate-300 hover:border-slate-600'
+                        ? 'border-[#397BFF] bg-[#397BFF]/18 text-[#F4F7FF] shadow-[0_0_0_1px_rgba(57,123,255,0.25)]'
+                        : 'border-[#23304F] bg-[#0E1528] text-[#96A6C8] hover:border-[#344978] hover:text-[#F4F7FF]'
                     }`}
                   >
                     {lvl}
@@ -147,7 +154,7 @@ export default function OnboardingPage({ initialProfile, onSave, onCancel }) {
           </fieldset>
 
           <div>
-            <label htmlFor="preferred-subject" className="block text-sm font-medium text-slate-200">
+            <label htmlFor="preferred-subject" className="block text-sm font-medium text-[#F4F7FF]">
               Preferred Subject
             </label>
             <div className="mt-2 flex flex-wrap gap-2">
@@ -158,8 +165,8 @@ export default function OnboardingPage({ initialProfile, onSave, onCancel }) {
                   onClick={() => setPreferredSubject(subj)}
                   className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
                     preferredSubject === subj
-                      ? 'border-violet-500 bg-violet-500/15 text-violet-200'
-                      : 'border-slate-700 bg-slate-900/60 text-slate-400 hover:text-slate-200'
+                      ? 'border-[#35C8E8]/60 bg-[#35C8E8]/15 text-[#7AE0F5]'
+                      : 'border-[#23304F] bg-[#0E1528] text-[#96A6C8] hover:border-[#344978] hover:text-[#F4F7FF]'
                   }`}
                 >
                   {subj}
@@ -174,15 +181,15 @@ export default function OnboardingPage({ initialProfile, onSave, onCancel }) {
               value={preferredSubject}
               onChange={(e) => setPreferredSubject(e.target.value)}
               placeholder="Or type any subject (e.g., Operating Systems)"
-              className="mt-2.5 w-full rounded-xl border border-slate-700 bg-slate-900/80 px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:border-blue-500"
+              className="lm-input mt-2.5 w-full px-4 py-2.5 text-sm"
             />
           </div>
 
           <div>
-            <label htmlFor="study-minutes" className="block text-sm font-medium text-slate-200">
+            <label htmlFor="study-minutes" className="block text-sm font-medium text-[#F4F7FF]">
               Available Daily Study Time (minutes)
             </label>
-            <div className="mt-2 flex items-center gap-3">
+            <div className="mt-2 flex flex-wrap items-center gap-2.5">
               {[15, 30, 45, 60, 90].map((mins) => (
                 <button
                   key={mins}
@@ -190,8 +197,8 @@ export default function OnboardingPage({ initialProfile, onSave, onCancel }) {
                   onClick={() => setDailyStudyMinutes(mins)}
                   className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
                     Number(dailyStudyMinutes) === mins
-                      ? 'border-blue-500 bg-blue-500/15 text-blue-200'
-                      : 'border-slate-700 bg-slate-900/60 text-slate-300 hover:border-slate-600'
+                      ? 'border-[#397BFF] bg-[#397BFF]/18 text-[#F4F7FF]'
+                      : 'border-[#23304F] bg-[#0E1528] text-[#96A6C8] hover:border-[#344978] hover:text-[#F4F7FF]'
                   }`}
                 >
                   {mins}m
@@ -205,7 +212,7 @@ export default function OnboardingPage({ initialProfile, onSave, onCancel }) {
                 required
                 value={dailyStudyMinutes}
                 onChange={(e) => setDailyStudyMinutes(e.target.value)}
-                className="w-24 rounded-xl border border-slate-700 bg-slate-900/80 px-3 py-1.5 text-sm text-white focus:border-blue-500"
+                className="lm-input w-24 px-3 py-1.5 text-sm"
               />
             </div>
           </div>
@@ -213,7 +220,7 @@ export default function OnboardingPage({ initialProfile, onSave, onCancel }) {
           <button
             type="submit"
             disabled={saving}
-            className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-100 px-5 py-3 text-sm font-semibold text-zinc-950 transition hover:bg-white disabled:opacity-60"
+            className="lm-btn-primary mt-2 inline-flex w-full items-center justify-center gap-2 px-5 py-3 text-sm disabled:opacity-60"
           >
             {saving ? (
               <>
